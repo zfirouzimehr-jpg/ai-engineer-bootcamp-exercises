@@ -3,8 +3,7 @@
 import os
 
 from dotenv import load_dotenv
-from openai import OpenAI
-
+from openai import OpenAI,APIError
 
 def create_client():
     """Connect to OpenRouter using the key saved in .env."""
@@ -31,7 +30,9 @@ def build_system_prompt(settings):
 def build_messages(settings, history):
     """Put the system prompt in front of the conversation so far."""
     system_message = {"role": "system", "content": build_system_prompt(settings)}
-    return [system_message] + history
+    max_turns = max(0, settings["history"]["max_turns"])
+    recent_history = history[-2 * max_turns:] if max_turns else history[-1:]
+    return [system_message] + recent_history
 
 
 def ask_model(client, settings, history):
@@ -50,6 +51,7 @@ def ask_model(client, settings, history):
             "tokens_in": response.usage.prompt_tokens,
             "tokens_out": response.usage.completion_tokens,
         }
-    except Exception:
+    except APIError as exc:
         # Something went wrong with the request; let the chat keep going.
+        print(f"Model request failed: {exc}")
         return None

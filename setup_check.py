@@ -19,6 +19,7 @@ from urllib.parse import urlparse
 import openai
 from dotenv import dotenv_values, set_key
 
+MODEL = "google/gemma-4-26b-a4b-it:floor"  # change only if your instructor says so
 ENV_FILE = ".env"
 
 # Used only when .env has no value yet. To change provider, change .env
@@ -84,20 +85,9 @@ elif not key or "--new-key" in sys.argv:
     print("✅ Key saved to .env. Git ignores this file, so it never gets uploaded.")
 print(f"✅ Using the key saved in .env (ends in ...{key[-4:]})")
 
-# What to tell you for each kind of error the provider can send back
-SAME_PROVIDER = "The key, the base URL and the model in .env must all come from the same provider."
-SWITCH = "To change all three, run: python setup_check.py --switch"
-FIXES = {
-    401: f"{provider} didn't accept the key. Copy it again and run: python setup_check.py --new-key\n   Is the key from a different provider? {SWITCH}",
-    402: f"The key is out of credit or hit its spending limit. Class key: tell your instructor. Your own key: add credit at {provider}.",
-    403: f"This key isn't allowed to use {model}. Tell your instructor.",
-    404: f"{provider} doesn't recognize the model {model}, or the base URL is wrong.\n   Model names are different at every provider. {SWITCH}",
-    429: "The model is busy right now. Wait a minute and run this again.",
-}
-
-# 3. Send the model one test message
-print(f"Sending a test message to {model} at {provider} ...")
-client = openai.OpenAI(base_url=base_url, api_key=key)
+# 2. Send the model one test message
+print(f"Sending a test message to {MODEL} ...")
+client = openai.OpenAI(base_url="https://openrouter.ai/api/v1", api_key=key)
 try:
     response = client.chat.completions.create(
         model=model,

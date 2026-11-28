@@ -32,13 +32,14 @@ def main():
             print("(Type a message first.)")
             continue
 
-        turn += 1
+        
         history.append({"role": "user", "content": user_text})
 
         result = ask_model(client, settings, history)
         if result is None:
+            history.pop()
             continue
-
+        turn += 1
         history.append({"role": "assistant", "content": result["reply"]})
         print(f"\n{name}: {result['reply']}")
 
