@@ -34,4 +34,5 @@ for question in QUESTIONS:
         print(f"Something went wrong: {error}")
         raise
 
+# fix the timing
     sleep(2)
