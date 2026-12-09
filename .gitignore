@@ -12,3 +12,5 @@ practice_repo/
 # Python and notebook clutter
 __pycache__/
 .ipynb_checkpoints/
+
+Session-04/round_5/practice_repo/.env
